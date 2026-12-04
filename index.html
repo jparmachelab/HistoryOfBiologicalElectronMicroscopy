@@ -6,6 +6,97 @@
     <title>Timeline of Biological EM</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        :root {
+            --tl-scale: 1;
+            --tl-font-scale: 1;
+        }
+
+        /* Scale Slider Styling */
+        .scale-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 5px;
+            background: #cbd5e1;
+            border-radius: 9999px;
+            outline: none;
+            cursor: pointer;
+        }
+        .scale-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #4f46e5;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        .scale-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .scale-slider::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #4f46e5;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+        }
+
+        /* Scaled Vertical Cards */
+        .v-row-scaled {
+            margin-bottom: calc(36px * var(--tl-scale));
+        }
+        .v-card-scaled {
+            padding: calc(22px * var(--tl-scale)) calc(26px * var(--tl-scale));
+            border-radius: calc(16px * var(--tl-scale));
+        }
+        .v-year-scaled {
+            font-size: calc(0.8rem * var(--tl-font-scale));
+        }
+        .v-title-scaled {
+            font-size: calc(1.3rem * var(--tl-font-scale));
+            margin-top: calc(6px * var(--tl-scale));
+            margin-bottom: calc(10px * var(--tl-scale));
+        }
+        .v-desc-scaled {
+            font-size: calc(0.94rem * var(--tl-font-scale));
+            line-height: 1.55;
+        }
+
+        /* Scaled Horizontal Cards */
+        .h-card-scaled {
+            padding: calc(18px * var(--tl-scale));
+            border-radius: calc(12px * var(--tl-scale));
+        }
+        .h-year-scaled {
+            font-size: calc(0.75rem * var(--tl-font-scale));
+        }
+        .h-title-scaled {
+            font-size: calc(0.98rem * var(--tl-font-scale));
+            margin-top: calc(5px * var(--tl-scale));
+            margin-bottom: calc(7px * var(--tl-scale));
+        }
+        .h-desc-scaled {
+            font-size: calc(0.76rem * var(--tl-font-scale));
+            line-height: 1.5;
+        }
+        .scaled-refs .ref-container {
+            gap: calc(5px * var(--tl-scale));
+            margin-top: calc(10px * var(--tl-scale));
+        }
+        .scaled-refs .ref-badge {
+            padding: calc(2.5px * var(--tl-scale)) calc(8px * var(--tl-scale));
+            font-size: calc(0.68rem * var(--tl-font-scale));
+        }
+        .scaled-refs .pillar-tag {
+            font-size: calc(0.62rem * var(--tl-font-scale));
+            padding: calc(2px * var(--tl-scale)) calc(7px * var(--tl-scale));
+        }
+
         .glass-card {
             background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(10px);
@@ -36,7 +127,8 @@
         .timeline-dot {
             position: absolute;
             left: 50%;
-            transform: translate(-50%, 28px);
+            top: 50%;
+            transform: translate(-50%, -50%);
             width: 22px;
             height: 22px;
             border-radius: 50%;
@@ -66,9 +158,36 @@
             width: 26px;
             height: 26px;
         }
+        /* Horizontal connector stem linking each vertical node to its card */
+        .v-stem {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 3px;
+            background-color: #64748b;
+            z-index: 3;
+        }
+        .v-stem.left {
+            right: 50%;
+            width: calc(8.333333% + 2.5rem + 2px);
+        }
+        .v-stem.right {
+            left: 50%;
+            width: calc(8.333333% + 2.5rem + 2px);
+        }
+        .v-stem.resolution {
+            background-color: #0284c7;
+            height: 4px;
+        }
         @media (max-width: 768px) {
             .timeline-line { left: 24px; }
             .timeline-dot { left: 24px; }
+            .v-stem.left,
+            .v-stem.right {
+                left: 24px;
+                right: auto;
+                width: 42px;
+            }
         }
 
         /* Horizontal Timeline Styles (Desktop Default) */
@@ -99,15 +218,17 @@
             display: inline-flex;
             align-items: center;
             min-width: 100%;
-            height: 760px;
-            padding: 0 48px;
+            height: calc(760px * var(--tl-scale));
+            padding: 0 calc(44px * var(--tl-scale));
+            transition: height 0.15s ease;
         }
         .h-item {
             position: relative;
-            flex: 0 0 368px;
+            flex: 0 0 calc(368px * var(--tl-scale));
             height: 100%;
-            padding: 0 14px;
+            padding: 0 calc(12px * var(--tl-scale));
             box-sizing: border-box;
+            transition: flex-basis 0.15s ease;
         }
         /* Continuous, guaranteed full-width horizontal axis rendered per item */
         .h-item::before {
@@ -168,7 +289,7 @@
             left: 50%;
             transform: translateX(-50%);
             width: 3px;
-            height: 38px;
+            height: calc(36px * var(--tl-scale));
             background-color: #64748b;
             z-index: 3;
         }
@@ -178,18 +299,18 @@
 
         .h-card-slot {
             position: absolute;
-            left: 14px;
-            right: 14px;
+            left: calc(12px * var(--tl-scale));
+            right: calc(12px * var(--tl-scale));
             z-index: 5;
         }
         .h-card-slot.top {
-            bottom: calc(50% + 38px);
+            bottom: calc(50% + 36px * var(--tl-scale));
         }
         .h-card-slot.bottom {
-            top: calc(50% + 38px);
+            top: calc(50% + 36px * var(--tl-scale));
         }
         .h-card-body {
-            max-height: 315px;
+            max-height: calc(315px * var(--tl-scale));
             overflow-y: auto;
         }
 
@@ -458,48 +579,102 @@
                 </button>
             </div>
 
-            <!-- Layout Orientation Toggle: Vertical / Horizontal / List -->
-            <div class="bg-white rounded-full p-1 shadow-sm border border-slate-200 inline-flex shrink-0">
-                <button id="btn-vertical" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400" onclick="setOrientation('vertical')">
-                    Vertical
+            <!-- Right Controls: Sort Order Toggle + Layout Orientation Toggle -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button
+                    id="btn-sort-order"
+                    type="button"
+                    onclick="toggleSortOrder()"
+                    aria-pressed="false"
+                    title="Switch between chronological (Oldest first) and reverse chronological (Newest first)"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 shadow-sm hover:text-indigo-600 hover:border-slate-300 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                >
+                    <svg id="sort-order-icon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 7h11M3 12h7M3 17h4m11-9v10m0 0l-3-3m3 3l3-3"></path>
+                    </svg>
+                    <span id="sort-order-label">Oldest first</span>
                 </button>
-                <button id="btn-horizontal" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400" onclick="setOrientation('horizontal')">
-                    Horizontal
-                </button>
-                <button id="btn-list" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400" onclick="setOrientation('list')">
-                    List
-                </button>
+
+                <div class="bg-white rounded-full p-1 shadow-sm border border-slate-200 inline-flex shrink-0">
+                    <button id="btn-vertical" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400" onclick="setOrientation('vertical')">
+                        Vertical
+                    </button>
+                    <button id="btn-horizontal" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400" onclick="setOrientation('horizontal')">
+                        Horizontal
+                    </button>
+                    <button id="btn-list" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400" onclick="setOrientation('list')">
+                        List
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
     <!-- Main Timeline Area -->
-    <main class="w-full py-8 md:py-10">
+    <main class="w-full py-6 md:py-8">
+        <!-- View Scale & Navigation Toolbar (Visible in Horizontal & Vertical Views) -->
+        <div id="scale-toolbar" class="max-w-[98vw] mx-auto px-3 md:px-6 mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white/90 border border-slate-200/90 rounded-xl px-3.5 py-2 shadow-xs">
+                <span id="view-tip-text" class="text-xs font-medium text-slate-500">
+                    <span class="hidden md:inline">Tip: Scroll horizontally or use the arrows to explore chronologically.</span>
+                    <span class="md:hidden">Swipe left/right or tap arrows to browse.</span>
+                </span>
+
+                <div class="flex flex-wrap items-center gap-3 ml-auto">
+                    <!-- Scale Control -->
+                    <div class="inline-flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-full px-2.5 py-1" title="Adjust card scale to see more or fewer milestones at once">
+                        <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider hidden sm:inline">Scale</span>
+                        <button type="button" onclick="stepScale(-10)" aria-label="Zoom out" class="w-6 h-6 inline-flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-300 text-sm font-bold leading-none transition">
+                            &minus;
+                        </button>
+                        <input
+                            id="scale-slider"
+                            type="range"
+                            min="60"
+                            max="120"
+                            step="5"
+                            value="100"
+                            oninput="setScale(this.value)"
+                            aria-label="Timeline scale percentage"
+                            class="scale-slider w-24 sm:w-28"
+                        />
+                        <button type="button" onclick="stepScale(10)" aria-label="Zoom in" class="w-6 h-6 inline-flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-300 text-sm font-bold leading-none transition">
+                            +
+                        </button>
+                        <button type="button" id="scale-readout" onclick="setScale(100)" title="Click to reset scale to 100%" class="font-mono text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-full px-2 py-0.5 min-w-[46px] text-center transition">
+                            100%
+                        </button>
+                        <div class="hidden md:inline-flex items-center gap-1 border-l border-slate-200 pl-2">
+                            <button type="button" data-preset="70" onclick="setScale(70)" class="scale-preset-btn px-2 py-0.5 rounded-full text-[11px] font-semibold text-slate-500 hover:text-indigo-700 hover:bg-indigo-50 transition">Compact</button>
+                            <button type="button" data-preset="100" onclick="setScale(100)" class="scale-preset-btn px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-600 text-white transition">Standard</button>
+                            <button type="button" data-preset="115" onclick="setScale(115)" class="scale-preset-btn px-2 py-0.5 rounded-full text-[11px] font-semibold text-slate-500 hover:text-indigo-700 hover:bg-indigo-50 transition">Large</button>
+                        </div>
+                    </div>
+
+                    <!-- Horizontal Prev/Next Arrows -->
+                    <div id="h-nav-buttons" class="inline-flex items-center gap-1.5 shrink-0">
+                        <button onclick="scrollHorizontal(-1)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 active:bg-slate-200 text-xs font-bold shadow-xs transition">
+                            &larr; Prev
+                        </button>
+                        <button onclick="scrollHorizontal(1)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 active:bg-slate-200 text-xs font-bold shadow-xs transition">
+                            Next &rarr;
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Vertical Container -->
-        <div id="vertical-wrapper" class="hidden max-w-6xl mx-auto px-4">
+        <div id="vertical-wrapper" class="hidden max-w-6xl mx-auto px-4 scaled-refs">
             <div class="relative w-full pb-20">
                 <div class="timeline-line hidden md:block"></div>
                 <div class="timeline-line block md:hidden"></div>
-                <div id="timeline-vertical-container" class="space-y-6 md:space-y-4"></div>
+                <div id="timeline-vertical-container"></div>
             </div>
         </div>
 
         <!-- Horizontal Container -->
-        <div id="horizontal-wrapper" class="max-w-[98vw] mx-auto px-2 md:px-6">
-            <div class="flex items-center justify-between mb-3 px-2 gap-2">
-                <span class="text-xs font-medium text-slate-500">
-                    <span class="hidden md:inline">Tip: Scroll horizontally or use the arrows to explore chronologically.</span>
-                    <span class="md:hidden">Swipe left/right or tap arrows to browse.</span>
-                </span>
-                <div class="inline-flex items-center gap-2 shrink-0">
-                    <button onclick="scrollHorizontal(-1)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 active:bg-slate-200 text-xs font-bold shadow-sm transition">
-                        &larr; Prev
-                    </button>
-                    <button onclick="scrollHorizontal(1)" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 active:bg-slate-200 text-xs font-bold shadow-sm transition">
-                        Next &rarr;
-                    </button>
-                </div>
-            </div>
+        <div id="horizontal-wrapper" class="max-w-[98vw] mx-auto px-2 md:px-6 scaled-refs">
             <div id="h-scroll-box" class="h-scroll-wrapper bg-white/80 rounded-2xl border border-slate-200 shadow-inner">
                 <div id="timeline-horizontal-container" class="h-timeline-track"></div>
             </div>
@@ -556,7 +731,7 @@
     <!-- Footer -->
     <footer class="max-w-6xl mx-auto px-4 pb-12 pt-6 border-t border-slate-200/80 text-center text-xs md:text-sm text-slate-400 leading-relaxed">
         <p>
-            Version 1.15. Armache Lab, Pennsylvania State University, Department of Biochemistry and Molecular Biology.
+            Version 1.22. Armache Lab, Pennsylvania State University, Department of Biochemistry and Molecular Biology.
             <a href="https://www.armachelab.psu.edu" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-600 transition-colors">https://www.armachelab.psu.edu</a>.
         </p>
         <p class="mt-1">
@@ -621,6 +796,17 @@
                 type: "standard",
                 refs: [
                     { label: "DOI: 10.5962/bhl.title.6570", url: "https://doi.org/10.5962/bhl.title.6570" }
+                ]
+            },
+            {
+                year: "1938–1940",
+                title: "Helmut Ruska: First Visualization of Viruses & Bacteriophages",
+                desc: "Physician Helmut Ruska pioneered biological and medical electron microscopy using the Siemens supermicroscope (Übermikroskop). Alongside Bodo von Borries and Ernst Ruska (1938), Gustav Adolf Kausche and Edgar Pfankuch (1939), and independently in 1940, he obtained the first direct electron micrographs of poxviruses, tobacco mosaic virus (TMV), and bacteriophages—demonstrating that viruses are discrete particles with distinct morphologies and founding structural virology.",
+                type: "standard",
+                refs: [
+                    { label: "von Borries, Ruska & Ruska (1938) Klin. Wochenschr. 17:921–925", url: "" },
+                    { label: "Kausche, Pfankuch & Ruska (1939) Naturwissenschaften 27:292–299", url: "" },
+                    { label: "Ruska (1940) Naturwissenschaften 28:45–46", url: "" }
                 ]
             },
             {
@@ -860,6 +1046,16 @@
                 year: "1995",
                 title: "Henderson: Atomic Resolution Prediction",
                 desc: "Richard Henderson published a physical analysis comparing electrons, X-rays, and neutrons, demonstrating theoretically that single-particle cryo-EM of unstained asymmetric macromolecules in vitreous ice could achieve atomic resolution (~3 Å).",
+                type: "standard",
+                refs: [
+                    { label: "PMID: 7568675", url: "https://pubmed.ncbi.nlm.nih.gov/7568675/" },
+                    { label: "DOI: 10.1017/S003358350000305X", url: "https://doi.org/10.1017/S003358350000305X" }
+                ]
+            },
+            {
+                year: "1995",
+                title: "Henderson Limit: 38 kDa Theoretical Size Limit for Cryo-EM",
+                desc: "In his landmark 1995 physical analysis of electron scattering and radiation damage, Richard Henderson calculated the theoretical lower molecular-weight limit for single-particle cryo-EM at ~38 kDa—the minimum particle mass required to determine particle orientations accurately enough for atomic-resolution (~3 Å) 3D reconstruction under ideal imaging conditions.",
                 type: "standard",
                 refs: [
                     { label: "PMID: 7568675", url: "https://pubmed.ncbi.nlm.nih.gov/7568675/" },
@@ -1185,6 +1381,15 @@
             },
             {
                 year: "2026",
+                title: "Zhang, Grant & Grigorieff: Redefining the Lower Size Limit of Cryo-EM (5.7–14.8 kDa)",
+                desc: "Kexin Zhang, Timothy Grant, and Nikolaus Grigorieff derived an updated theoretical size-limit framework replacing the 38 kDa Henderson limit: accounting for multi-frame dose-weighting (45 e⁻/Å²) lowers the alignable limit to ~14.8 kDa (16.3 kDa in 30 nm ice), dropping to 9.2 kDa with a 90° phase plate and 7.1 kDa (5.7 kDa with a constrained 5×5-pixel search) when combined with liquid-helium cooling.",
+                type: "standard",
+                refs: [
+                    { label: "DOI: 10.7554/eLife.109790", url: "https://doi.org/10.7554/eLife.109790" }
+                ]
+            },
+            {
+                year: "2026",
                 title: "Fossum: CMOS 'Camera-on-Chip' Sensor Draper Prize",
                 desc: "Eric R. Fossum received the 2026 NAE Charles Stark Draper Prize for Engineering for inventing the CMOS active pixel image sensor, the foundational semiconductor architecture underlying modern direct electron detectors.",
                 type: "highlight",
@@ -1197,6 +1402,8 @@
         let currentOrientation = 'horizontal';
         let currentCategory = 'all';
         let currentSearch = '';
+        let isReversed = false;
+        let currentScale = 1.0;
         let selectedListIndex = 0;
         let lastFilteredItems = [];
 
@@ -1204,15 +1411,16 @@
 
         function buildReferenceBadges(refs, alignRight) {
             const alignClass = alignRight ? 'justify-end-md' : '';
-            const badges = refs.map(r =>
-                `<a href="${r.url}" target="_blank" rel="noopener noreferrer" class="ref-badge">${r.label}${externalIcon}</a>`
+            const badges = refs.map(r => r.url
+                ? `<a href="${r.url}" target="_blank" rel="noopener noreferrer" class="ref-badge">${r.label}${externalIcon}</a>`
+                : `<span class="ref-badge">${r.label}</span>`
             ).join('');
             return `<div class="ref-container ${alignClass}">${badges}</div>`;
         }
 
         function getFilteredItems() {
             const q = currentSearch.trim().toLowerCase();
-            return eventsData.filter(item => {
+            const filtered = eventsData.filter(item => {
                 const catMatch = (currentCategory === 'all') || (item.type === currentCategory);
                 if (!catMatch) return false;
                 if (!q) return true;
@@ -1225,6 +1433,37 @@
                     refText.includes(q)
                 );
             });
+            return isReversed ? filtered.slice().reverse() : filtered;
+        }
+
+        function toggleSortOrder() {
+            isReversed = !isReversed;
+            const btn = document.getElementById('btn-sort-order');
+            const label = document.getElementById('sort-order-label');
+            const icon = document.getElementById('sort-order-icon');
+
+            btn.setAttribute('aria-pressed', isReversed ? 'true' : 'false');
+            if (isReversed) {
+                btn.className = "inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-300 shadow-sm hover:bg-indigo-100 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400";
+                label.textContent = "Newest first";
+                icon.classList.add('rotate-180');
+            } else {
+                btn.className = "inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 shadow-sm hover:text-indigo-600 hover:border-slate-300 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400";
+                label.textContent = "Oldest first";
+                icon.classList.remove('rotate-180');
+            }
+
+            selectedListIndex = 0;
+            render();
+
+            // Reset scroll positions so the new leading entries are immediately visible
+            if (currentOrientation === 'horizontal') {
+                const hBox = document.getElementById('h-scroll-box');
+                if (hBox) hBox.scrollTo({ left: 0, behavior: 'smooth' });
+            } else if (currentOrientation === 'list') {
+                const lBox = document.getElementById('timeline-list-container');
+                if (lBox) lBox.scrollTo({ top: 0, behavior: 'smooth' });
+            }
         }
 
         function setCategory(cat) {
@@ -1277,8 +1516,41 @@
         function scrollHorizontal(direction) {
             const box = document.getElementById('h-scroll-box');
             const isMobile = window.innerWidth <= 768;
-            const step = isMobile ? Math.min(window.innerWidth * 0.85, 360) : 736;
+            const step = isMobile ? Math.min(window.innerWidth * 0.85, 360) : Math.round(736 * currentScale);
             box.scrollBy({ left: direction * step, behavior: 'smooth' });
+        }
+
+        function setScale(percentVal) {
+            const clamped = Math.max(60, Math.min(120, Math.round(Number(percentVal))));
+            currentScale = clamped / 100;
+            // Gentler font scaling curve so text remains crisp and readable at 60%-75%
+            const fontScale = 0.74 + 0.26 * ((clamped - 60) / 40);
+            const finalFontScale = Math.max(0.74, Math.min(1.14, fontScale));
+
+            document.documentElement.style.setProperty('--tl-scale', currentScale.toFixed(3));
+            document.documentElement.style.setProperty('--tl-font-scale', finalFontScale.toFixed(3));
+
+            const slider = document.getElementById('scale-slider');
+            const readout = document.getElementById('scale-readout');
+            if (slider) slider.value = clamped;
+            if (readout) readout.textContent = `${clamped}%`;
+
+            document.querySelectorAll('.scale-preset-btn').forEach(btn => {
+                const p = Number(btn.getAttribute('data-preset'));
+                if (p === clamped) {
+                    btn.className = "scale-preset-btn px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-600 text-white transition";
+                } else {
+                    btn.className = "scale-preset-btn px-2 py-0.5 rounded-full text-[11px] font-semibold text-slate-500 hover:text-indigo-700 hover:bg-indigo-50 transition";
+                }
+            });
+
+            if (currentOrientation === 'vertical') {
+                setTimeout(reveal, 30);
+            }
+        }
+
+        function stepScale(delta) {
+            setScale(Math.round(currentScale * 100) + delta);
         }
 
         function getCardStyle(item) {
@@ -1319,12 +1591,17 @@
             const emptyState = document.getElementById('empty-state');
             const counter = document.getElementById('results-counter');
 
-            counter.textContent = `Showing ${items.length} of ${eventsData.length} milestones`;
+            counter.textContent = `Showing ${items.length} of ${eventsData.length} milestones` + (isReversed ? " · Newest first" : "");
+
+            const scaleBar = document.getElementById('scale-toolbar');
+            const hNavBtns = document.getElementById('h-nav-buttons');
+            const tipEl = document.getElementById('view-tip-text');
 
             if (items.length === 0) {
                 vWrapper.classList.add('hidden');
                 hWrapper.classList.add('hidden');
                 lWrapper.classList.add('hidden');
+                if (scaleBar) scaleBar.classList.add('hidden');
                 emptyState.classList.remove('hidden');
                 closeMobileDetail();
                 return;
@@ -1339,16 +1616,23 @@
                 vWrapper.classList.remove('hidden');
                 hWrapper.classList.add('hidden');
                 lWrapper.classList.add('hidden');
+                if (scaleBar) scaleBar.classList.remove('hidden');
+                if (hNavBtns) hNavBtns.classList.add('hidden');
+                if (tipEl) tipEl.innerHTML = 'Vertical view: adjust scale to show more or fewer milestones per screen.';
                 renderVertical(items);
             } else if (currentOrientation === 'horizontal') {
                 vWrapper.classList.add('hidden');
                 hWrapper.classList.remove('hidden');
                 lWrapper.classList.add('hidden');
+                if (scaleBar) scaleBar.classList.remove('hidden');
+                if (hNavBtns) hNavBtns.classList.remove('hidden');
+                if (tipEl) tipEl.innerHTML = '<span class="hidden md:inline">Tip: Scroll horizontally or use the arrows to explore chronologically.</span><span class="md:hidden">Swipe left/right or tap arrows to browse.</span>';
                 renderHorizontal(items);
             } else {
                 vWrapper.classList.add('hidden');
                 hWrapper.classList.add('hidden');
                 lWrapper.classList.remove('hidden');
+                if (scaleBar) scaleBar.classList.add('hidden');
                 renderList(items);
             }
         }
@@ -1360,41 +1644,45 @@
             items.forEach((item, index) => {
                 const isLeft = index % 2 === 0;
                 const { dotClass, cardAccent, textYear, pillarBadge } = getCardStyle(item);
-                const cardClasses = `glass-card p-6 md:p-7 rounded-2xl shadow-md hover:-translate-y-1 hover:shadow-lg transition-all duration-300 relative z-10 ${cardAccent}`;
+                const cardClasses = `glass-card v-card-scaled shadow-md hover:-translate-y-1 hover:shadow-lg transition-all duration-300 relative z-10 ${cardAccent}`;
 
                 const refBadgesDesktop = buildReferenceBadges(item.refs, isLeft);
                 const refBadgesMobile = buildReferenceBadges(item.refs, false);
 
                 const cardDesktop = `
                     <div class="${cardClasses}">
-                        <div><span class="${textYear}">${item.year}</span>${pillarBadge}</div>
-                        <h3 class="text-xl md:text-2xl font-bold mt-2 mb-3 text-slate-800 leading-tight">${item.title}</h3>
-                        <p class="text-sm md:text-base text-slate-600 leading-relaxed">${item.desc}</p>
+                        <div><span class="${textYear} v-year-scaled">${item.year}</span>${pillarBadge}</div>
+                        <h3 class="v-title-scaled font-bold text-slate-800 leading-tight">${item.title}</h3>
+                        <p class="v-desc-scaled text-slate-600">${item.desc}</p>
                         ${refBadgesDesktop}
                     </div>
                 `;
 
                 const cardMobile = `
                     <div class="${cardClasses}">
-                        <div><span class="${textYear}">${item.year}</span>${pillarBadge}</div>
-                        <h3 class="text-xl font-bold mt-2 mb-3 text-slate-800 leading-tight">${item.title}</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">${item.desc}</p>
+                        <div><span class="${textYear} v-year-scaled">${item.year}</span>${pillarBadge}</div>
+                        <h3 class="v-title-scaled font-bold text-slate-800 leading-tight">${item.title}</h3>
+                        <p class="v-desc-scaled text-slate-600">${item.desc}</p>
                         ${refBadgesMobile}
                     </div>
                 `;
 
+                const stemExtra = item.type === 'resolution' ? 'resolution' : '';
+
                 if (isLeft) {
                     html += `
-                    <div class="relative flex flex-col md:flex-row justify-between items-center w-full reveal mb-10">
+                    <div class="relative flex flex-col md:flex-row justify-between items-center w-full reveal v-row-scaled">
                         <div class="hidden md:block w-5/12 text-right pr-10">${cardDesktop}</div>
+                        <div class="v-stem left ${stemExtra}"></div>
                         <div class="${dotClass}"></div>
                         <div class="block md:hidden w-full pl-16">${cardMobile}</div>
                         <div class="hidden md:block w-5/12"></div>
                     </div>`;
                 } else {
                     html += `
-                    <div class="relative flex flex-col md:flex-row justify-between items-center w-full reveal mb-10">
+                    <div class="relative flex flex-col md:flex-row justify-between items-center w-full reveal v-row-scaled">
                         <div class="hidden md:block w-5/12"></div>
+                        <div class="v-stem right ${stemExtra}"></div>
                         <div class="${dotClass}"></div>
                         <div class="w-full md:w-5/12 pl-16 md:pl-10 text-left">${cardDesktop}</div>
                     </div>`;
@@ -1415,7 +1703,7 @@
                 const { cardAccent, textYear, pillarBadge } = getCardStyle(item);
                 const stemExtra = item.type === 'resolution' ? 'resolution' : '';
                 const itemExtra = item.type === 'resolution' ? 'is-resolution' : '';
-                const cardClasses = `glass-card h-card-body p-5 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 ${cardAccent}`;
+                const cardClasses = `glass-card h-card-body h-card-scaled shadow-md hover:shadow-lg transition-all duration-200 ${cardAccent}`;
                 const refBadges = buildReferenceBadges(item.refs, false);
 
                 html += `
@@ -1424,9 +1712,9 @@
                     <div class="h-stem ${posClass} ${stemExtra}"></div>
                     <div class="h-card-slot ${posClass}">
                         <div class="${cardClasses}">
-                            <div><span class="${textYear}">${item.year}</span>${pillarBadge}</div>
-                            <h3 class="text-base font-bold mt-1.5 mb-2 text-slate-800 leading-snug">${item.title}</h3>
-                            <p class="text-xs md:text-xs text-slate-600 leading-relaxed">${item.desc}</p>
+                            <div><span class="${textYear} h-year-scaled">${item.year}</span>${pillarBadge}</div>
+                            <h3 class="h-title-scaled font-bold text-slate-800 leading-snug">${item.title}</h3>
+                            <p class="h-desc-scaled text-slate-600">${item.desc}</p>
                             ${refBadges}
                         </div>
                     </div>
